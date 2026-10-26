@@ -37,6 +37,20 @@ RSpec.describe TeachingRecordSystem::Webhooks::UserUpdatedProcessor do
 
     it_behaves_like "it locks whilst processing the webhook"
 
+    context "when the stored user had no email and email_reused_at set" do
+      let(:user) { create(:user, :email_reused, :with_teacher_auth) }
+
+      it "sets the email" do
+        subject
+        expect(user.reload.email).to eq(new_email)
+      end
+
+      it "clears the email_reused_at" do
+        subject
+        expect(user.reload.email_reused_at).to be_nil
+      end
+    end
+
     context "when the user has a refresh token" do
       let(:user) { create(:user, :with_teacher_auth, :with_refresh_token) }
 

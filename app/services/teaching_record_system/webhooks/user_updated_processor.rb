@@ -19,6 +19,7 @@ module TeachingRecordSystem
             params[:trn] = new_trn
             params[:trn_verified] = true
             params[:trn_auto_verified] = true
+            params[:email_reused_at] = nil
           end
         end
       end
