@@ -14,10 +14,11 @@ RSpec.describe AssuranceReports::Query do
   let(:other_lead_provider) { create(:lead_provider) }
   let(:statement)           { create(:statement, lead_provider:) }
   let(:training_status)     { :active }
+  let(:user) { create(:user, :with_verified_trn) }
 
   let :declaration do
     travel_to(statement.deadline_date) do
-      create(:declaration, lead_provider:) do |declaration|
+      create(:declaration, lead_provider:, user:) do |declaration|
         declaration.application.update!(training_status:)
         create(:statement_item, statement:, declaration:)
       end
@@ -128,6 +129,12 @@ RSpec.describe AssuranceReports::Query do
 
         it { is_expected.to have_attributes training_status: "deferred" }
         it { is_expected.to have_attributes training_status_reason: be_nil }
+      end
+
+      context "when the user does not have a verified TRN" do
+        let(:user) { create(:user) }
+
+        it { is_expected.to have_attributes trn: nil }
       end
     end
   end

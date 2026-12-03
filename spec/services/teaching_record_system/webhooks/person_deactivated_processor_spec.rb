@@ -370,7 +370,7 @@ RSpec.describe TeachingRecordSystem::Webhooks::PersonDeactivatedProcessor do
       end
     end
 
-    context "when the message format is incorrect" do
+    context "when the message is missing deactivatedPerson values" do
       let(:webhook_message) { create(:trs_person_deactivated_webhook_message, deactivated_trn: nil, merged_with_trn: nil, message:) }
       let(:message) do
         {
@@ -378,6 +378,18 @@ RSpec.describe TeachingRecordSystem::Webhooks::PersonDeactivatedProcessor do
           "mergedWithPerson" => {},
         }
       end
+
+      it "marks the webhook message as failed" do
+        subject
+        expect(webhook_message.reload).to have_attributes(
+          status: "failed",
+          status_comment: "Invalid message format",
+        )
+      end
+    end
+
+    context "when the message has a blank deactivated TRN" do
+      let(:deactivated_trn) { nil }
 
       it "marks the webhook message as failed" do
         subject
