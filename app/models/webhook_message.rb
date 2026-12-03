@@ -1,13 +1,17 @@
-class GetAnIdentity::WebhookMessage < ApplicationRecord
+class WebhookMessage < ApplicationRecord
+  self.table_name = "get_an_identity_webhook_messages"
+
   enum :status, {
     pending: "pending",
     processing: "processing",
     processed: "processed",
     failed: "failed",
     unhandled_message_type: "unhandled_message_type",
+    nomatch: "nomatch",
   }, suffix: true
 
-  IGNORED_MESSAGE_TYPES = %w[].freeze
+  # UserMerged and UserUpdated are legacy Get an Identity message types
+  IGNORED_MESSAGE_TYPES = %w[UserMerged UserUpdated].freeze
 
   def ignored_message_type?
     IGNORED_MESSAGE_TYPES.include?(message_type)
@@ -15,8 +19,6 @@ class GetAnIdentity::WebhookMessage < ApplicationRecord
 
   def processor_klass
     case message_type
-    when "UserUpdated"
-      GetAnIdentityService::Webhooks::UserUpdatedProcessor
     when "one_login_user.updated"
       TeachingRecordSystem::Webhooks::UserUpdatedProcessor
     when "trn_request.completed"
@@ -26,15 +28,8 @@ class GetAnIdentity::WebhookMessage < ApplicationRecord
     end
   end
 
-  def decorated_message
-    case message_type
-    when "UserUpdated"
-      GetAnIdentity::WebhookMessages::UserUpdatedDecorator.new(self)
-    end
-  end
-
   def enqueue_processing_job
-    ::GetAnIdentity::ProcessWebhookMessageJob.perform_later(webhook_message: self)
+    ::TeachingRecordSystem::ProcessWebhookMessageJob.perform_later(webhook_message: self)
   end
 
   def retryable?
@@ -43,5 +38,9 @@ class GetAnIdentity::WebhookMessage < ApplicationRecord
 
   def make_processed!
     update!(status: :processed, processed_at: Time.zone.now)
+  end
+
+  def make_nomatch!
+    update!(status: :nomatch, processed_at: Time.zone.now)
   end
 end

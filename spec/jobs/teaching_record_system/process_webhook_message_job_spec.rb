@@ -1,9 +1,9 @@
 require "rails_helper"
 
-RSpec.describe GetAnIdentity::ProcessWebhookMessageJob do
+RSpec.describe TeachingRecordSystem::ProcessWebhookMessageJob do
   describe "#perform" do
     let(:webhook_message) do
-      ::GetAnIdentity::WebhookMessage.create!(
+      ::WebhookMessage.create!(
         message:,
         message_id: SecureRandom.uuid,
         message_type:,
@@ -15,13 +15,13 @@ RSpec.describe GetAnIdentity::ProcessWebhookMessageJob do
     let(:sent_at) { Time.zone.now }
 
     context "when the message type is unknown" do
-      let(:message_type) { "UserMerged" }
+      let(:message_type) { "SomeUnknownMessageType" }
       let(:message) { {} }
 
       it "raises an exception so the job retries and we are notified" do
         expect {
           described_class.perform_now(webhook_message:)
-        }.to raise_error(described_class::UnknownMessageTypeError, /No processor found for webhook message type: UserMerged/)
+        }.to raise_error(described_class::UnknownMessageTypeError, /No processor found for webhook message type: SomeUnknownMessageType/)
       end
     end
 
@@ -30,7 +30,7 @@ RSpec.describe GetAnIdentity::ProcessWebhookMessageJob do
       let(:message) { {} }
 
       before do
-        stub_const("GetAnIdentity::WebhookMessage::IGNORED_MESSAGE_TYPES", %w[UserMerged])
+        stub_const("WebhookMessage::IGNORED_MESSAGE_TYPES", %w[UserMerged])
       end
 
       it "silently ignores it by setting the status to unhandled_message_type" do
