@@ -32,10 +32,4 @@ RSpec.describe "accounts/show.html.erb", type: :view do
     it { is_expected.to have_link "View details", href: accounts_user_registration_path(active) }
     it { is_expected.not_to have_link "View details", href: accounts_user_registration_path(expired) }
   end
-
-  context "when signed in via Get an Identity" do
-    let(:user) { create(:user, :with_get_an_identity_id) }
-
-    it { is_expected.not_to have_content "Register for another NPQ" }
-  end
 end

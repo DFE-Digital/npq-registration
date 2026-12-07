@@ -309,19 +309,6 @@ RSpec.describe User do
     end
   end
 
-  describe ".find_or_create_from_provider_data" do
-    let(:provider_data) { { foo: :bar } }
-    let(:feature_flag_id) { "123" }
-    let(:service) { instance_double(Users::FindOrCreateFromProviderData) }
-
-    before { allow(Users::FindOrCreateFromProviderData).to receive(:new).with(provider_data: provider_data, feature_flag_id: feature_flag_id) { service } }
-
-    it "calls Users::FindOrCreateFromProviderData service" do
-      expect(service).to receive(:call)
-      described_class.find_or_create_from_provider_data(provider_data, feature_flag_id: feature_flag_id)
-    end
-  end
-
   describe ".find_or_create_from_teacher_auth" do
     let(:provider_data) { :provider_data }
     let(:feature_flag_id) { "456" }
@@ -556,19 +543,6 @@ RSpec.describe User do
     end
   end
 
-  describe ".find_by_get_an_identity_id" do
-    let(:uid) { SecureRandom.uuid }
-    let!(:user) { create(:user, :with_get_an_identity_id, uid:) }
-
-    it "returns the user with matching uid from the with_get_an_identity_id scope" do
-      expect(User.find_by_get_an_identity_id(uid)).to eq(user)
-    end
-
-    it "returns nil if no user matches the uid" do
-      expect(User.find_by_get_an_identity_id("nonexistent-uid")).to be_nil
-    end
-  end
-
   describe "#get_an_identity_provider?" do
     context "when the user is using GAI" do
       let(:user) { create(:user, :with_get_an_identity_id) }
@@ -609,25 +583,6 @@ RSpec.describe User do
 
       it "returns false" do
         expect(user).not_to be_teacher_auth_provider
-      end
-    end
-  end
-
-  describe "#get_an_identity_id" do
-    context "when the user is using GAI" do
-      let(:uid) { SecureRandom.uuid }
-      let(:user) { create(:user, :with_get_an_identity_id, uid:) }
-
-      it "returns true" do
-        expect(user.get_an_identity_id).to eq(uid)
-      end
-    end
-
-    context "when the user provider is empty" do
-      let(:user) { create(:user) }
-
-      it "returns false" do
-        expect(user.get_an_identity_id).to be_nil
       end
     end
   end
