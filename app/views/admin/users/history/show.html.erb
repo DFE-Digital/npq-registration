@@ -1,0 +1,7 @@
+<%= render "admin/users/user_side_navigation" %>
+
+<span class="govuk-caption-m"><%= @user.full_name %></span>
+
+<h1 class="govuk-heading-l">User history</h1>
+
+<%= render(Admin::UserHistoryComponent.new(record: @user)) %>

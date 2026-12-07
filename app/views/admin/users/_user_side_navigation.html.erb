@@ -1,0 +1,20 @@
+<% content_for :side_navigation do %>
+  <%
+    structure = [
+      NavigationStructure::Node.new(
+        name: "User details",
+        href: admin_user_path(@user),
+        prefix: %r{/admin/users/\d+$},
+      ),
+    ]
+
+    if current_admin.super_admin?
+      structure << NavigationStructure::Node.new(
+        name: "User history",
+        href: admin_users_history_path(@user),
+        prefix: %r{/admin/users/\d+/history$},
+      )
+    end
+  %>
+  <%= render SubNavigationComponent.new(request.path, structure:) %>
+<% end %>
