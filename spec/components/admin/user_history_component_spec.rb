@@ -82,4 +82,19 @@ RSpec.describe Admin::UserHistoryComponent, :versioning, type: :component do
 
     it { is_expected.to have_text("No changes have been made to this user") }
   end
+
+  context "when the only changes are insignificant attributes" do
+    before do
+      user.versions.create!(event: "update", whodunnit:, object_changes: {
+        "updated_from_tra_at" => [nil, "2025-01-01T10:00:00Z"],
+        "significantly_updated_at" => ["2024-01-01T10:00:00Z", "2025-01-01T10:00:00Z"],
+        "trn_lookup_status" => [nil, "Found"],
+        "get_an_identity_id_synced_to_ecf" => [false, true],
+        "notify_user_for_future_reg" => [false, true],
+        "feature_flag_id" => [nil, SecureRandom.uuid],
+      })
+    end
+
+    it { is_expected.to have_text("No changes have been made to this user") }
+  end
 end

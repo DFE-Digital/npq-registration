@@ -6,7 +6,6 @@ class Admin::UserHistoryComponent < Admin::RecordHistoryComponent
     "provider" => "Login provider",
     "trn_verified" => "TRN verified",
     "trn_auto_verified" => "TRN auto verified",
-    "trn_lookup_status" => "TRN lookup status",
   }.freeze
 
 private
@@ -14,7 +13,12 @@ private
   # Columns ignored by the User model may still be present in older versions,
   # so they are removed before anything is formatted or rendered.
   def hidden_attributes
-    @hidden_attributes ||= (HIDDEN_ATTRIBUTES + User.ignored_columns.map(&:to_s)).freeze
+    @hidden_attributes ||= (
+      HIDDEN_ATTRIBUTES +
+      User.ignored_columns.map(&:to_s) +
+      User::INSIGNIFICANT_ATTRIBUTES +
+      %w[significantly_updated_at]
+    ).freeze
   end
 
   def show_object_changes(key, change)
