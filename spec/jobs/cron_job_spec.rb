@@ -19,5 +19,13 @@ RSpec.describe CronJob, type: :job do
         described_class.schedule
       }.not_to change(Delayed::Job, :count)
     end
+
+    it "does not record the whodunnit of the request that scheduled it" do
+      job = PaperTrail.request(whodunnit: "Rake delayed_cron_job:schedule") do
+        described_class.schedule
+      end
+
+      expect(job.whodunnit).to be_nil
+    end
   end
 end
