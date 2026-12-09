@@ -1,6 +1,4 @@
 class Admin::RecordHistoryComponent < BaseComponent
-  HIDDEN_ATTRIBUTES = %w[updated_at].freeze
-
   attr_reader :record, :changes
 
   def initialize(record:)
@@ -11,7 +9,7 @@ class Admin::RecordHistoryComponent < BaseComponent
 private
 
   def hidden_attributes
-    HIDDEN_ATTRIBUTES
+    raise NotImplementedError, "Subclasses must implement the hidden_attributes method"
   end
 
   def build_changes

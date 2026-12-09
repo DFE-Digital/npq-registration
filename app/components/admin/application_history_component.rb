@@ -1,10 +1,8 @@
 class Admin::ApplicationHistoryComponent < Admin::RecordHistoryComponent
-  HIDDEN_ATTRIBUTES = (Admin::RecordHistoryComponent::HIDDEN_ATTRIBUTES + %w[funding_eligiblity_status_code]).freeze
-
 private
 
   def hidden_attributes
-    HIDDEN_ATTRIBUTES
+    %w[updated_at funding_eligiblity_status_code]
   end
 
   def show_object_changes(key, change)

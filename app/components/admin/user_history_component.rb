@@ -14,7 +14,6 @@ private
   # so they are removed before anything is formatted or rendered.
   def hidden_attributes
     @hidden_attributes ||= (
-      HIDDEN_ATTRIBUTES +
       User.ignored_columns.map(&:to_s) +
       User::INSIGNIFICANT_ATTRIBUTES +
       %w[significantly_updated_at]
