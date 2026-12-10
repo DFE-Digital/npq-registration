@@ -6,7 +6,6 @@ RSpec.feature "Happy journeys", :with_cohorts, :with_default_schedules, type: :f
   include ApplicationHelper
 
   include_context "retrieve latest application data"
-  include_context "Stub Get An Identity Omniauth Responses"
   include_context "with stubbed Teacher Auth OmniAuth responses"
   include_context "with stubbed Teaching Record System person API"
 

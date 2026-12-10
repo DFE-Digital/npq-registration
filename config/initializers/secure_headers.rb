@@ -12,7 +12,6 @@ SecureHeaders::Configuration.default do |config|
 
   google_analytics = %w[*.google-analytics.com *.analytics.google.com *.googletagmanager.com tagmanager.google.com *.googleusercontent.com *.gstatic.com]
   tracking_pixels = %w[www.facebook.com px.ads.linkedin.com]
-  identity_domain = [ENV["TRA_OIDC_DOMAIN"]]
 
   teacher_auth_domains = [
     ENV["TEACHER_AUTH_DOMAIN"],
@@ -49,7 +48,7 @@ SecureHeaders::Configuration.default do |config|
     # form action directives needed because:
     #  POST to /users/auth/tra_openid_connect' redirects to the identity domain
     #  POST to /users/auth/teacher_auth redirects to the teacher auth domain, which redirects to oidc.account.gov.uk, which redirects to signin.account.gov.uk
-    form_action: %w['self'] + identity_domain + teacher_auth_domains,
+    form_action: %w['self'] + teacher_auth_domains,
     frame_ancestors: %w['self'],
     frame_src: %w['self'] + google_analytics,
     img_src: %w['self' *.gov.uk] + google_analytics + tracking_pixels + %w[data:],

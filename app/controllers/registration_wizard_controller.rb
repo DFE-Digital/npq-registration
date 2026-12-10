@@ -136,7 +136,6 @@ private
   end
 
   def check_teacher_auth_user
-    return unless Rails.configuration.x.teacher_auth.enabled
     return if params[:step].to_s == "start"
     return unless current_user&.get_an_identity_provider?
 

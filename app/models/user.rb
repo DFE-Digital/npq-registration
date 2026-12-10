@@ -9,9 +9,9 @@ class User < ApplicationRecord
     notify_user_for_future_reg
   ].freeze
 
-  OMNIAUTH_PROVIDERS = [Omniauth::Strategies::TraOpenidConnect::NAME].tap { |providers|
-    providers << Omniauth::Strategies::TeacherAuth::NAME if Rails.configuration.x.teacher_auth.enabled
-  }.freeze
+  OMNIAUTH_PROVIDERS = [Omniauth::Strategies::TeacherAuth::NAME].freeze
+
+  LEGACY_GET_AN_IDENTITY_PROVIDER = :tra_openid_connect
 
   devise :omniauthable, omniauth_providers: OMNIAUTH_PROVIDERS
 
@@ -41,7 +41,7 @@ class User < ApplicationRecord
 
   scope :with_get_an_identity_id, lambda {
     where.not(uid: nil)
-         .where(provider: Omniauth::Strategies::TraOpenidConnect::NAME)
+         .where(provider: LEGACY_GET_AN_IDENTITY_PROVIDER)
   }
 
   scope :with_teacher_auth, -> { where(provider: Omniauth::Strategies::TeacherAuth::NAME) }
@@ -91,14 +91,6 @@ class User < ApplicationRecord
       &.latest
   end
 
-  def self.find_by_get_an_identity_id(get_an_identity_id)
-    with_get_an_identity_id.find_by(uid: get_an_identity_id)
-  end
-
-  def self.find_or_create_from_provider_data(provider_data, feature_flag_id:)
-    Users::FindOrCreateFromProviderData.new(provider_data: provider_data, feature_flag_id: feature_flag_id).call
-  end
-
   # A double click on TeacherAuth can send two callbacks almost simultaneously.
   # The second one may fail to create a user or token the first one just created:
   # - a duplicate user: the first request has already saved it, so the
@@ -120,15 +112,11 @@ class User < ApplicationRecord
   end
 
   def get_an_identity_provider?
-    provider == Omniauth::Strategies::TraOpenidConnect::NAME.to_s
+    provider == LEGACY_GET_AN_IDENTITY_PROVIDER.to_s
   end
 
   def teacher_auth_provider?
     provider == Omniauth::Strategies::TeacherAuth::NAME.to_s
-  end
-
-  def get_an_identity_id
-    uid if get_an_identity_provider?
   end
 
   def flipper_id

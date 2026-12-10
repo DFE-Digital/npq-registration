@@ -27,10 +27,6 @@ class Rack::Attack
     PROTECTED_ROUTES.any? { |route| request.path.starts_with?(route) }
   end
 
-  def self.get_an_identity_webhook_path?(request)
-    request.path.starts_with?("/api/v1/get_an_identity/webhook_messages")
-  end
-
   def self.teacher_auth_webhook_path?(request)
     request.path.starts_with?("/api/teaching-record-system/v1/webhook_messages")
   end
