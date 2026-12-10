@@ -30,13 +30,15 @@
         <%= render partial: "layouts/shared/messages" %>
 
         <div class="govuk-grid-row">
-          <% content_for :side_navigation do %>
-            <%=
-              render SubNavigationComponent.new(
-                request.path,
-                structure: admin_navigation_structure.sub_structure(request.path, default_to_first_section: true),
-              )
-            %>
+          <% unless content_for?(:side_navigation) || content_for?(:hide_default_side_navigation) %>
+            <% content_for :side_navigation do %>
+              <%=
+                render SubNavigationComponent.new(
+                  request.path,
+                  structure: admin_navigation_structure.sub_structure(request.path, default_to_first_section: true),
+                )
+              %>
+            <% end %>
           <% end %>
 
           <% if content_for? :side_navigation %>

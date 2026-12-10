@@ -202,6 +202,7 @@ Rails.application.routes.draw do
       member do
         namespace :users, path: nil do
           resource :change_trn, controller: "change_trn", only: %i[show create]
+          resource :history, controller: "history", only: %i[show]
         end
       end
     end
