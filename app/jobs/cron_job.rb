@@ -53,4 +53,11 @@ class CronJob < ApplicationJob
   end
 
   def perform; end
+
+private
+
+  # Cron jobs are not triggered by a user
+  def capture_whodunnit
+    nil
+  end
 end
