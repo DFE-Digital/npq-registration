@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :participant_outcome do
     transient do
-      user { create(:user) }
+      user { create(:user, :with_verified_trn) }
       lead_provider { create(:lead_provider) }
       course { Course.find_by!(identifier: ParticipantOutcomes::Create::PERMITTED_COURSES.first) }
     end

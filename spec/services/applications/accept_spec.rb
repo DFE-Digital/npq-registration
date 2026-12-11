@@ -245,7 +245,7 @@ RSpec.describe Applications::Accept, :with_default_schedules, type: :model do
         end
       end
 
-      context "when the other npq applicaton belongs to a different user but with the same teacher profile TRN" do
+      context "when the other NPQ applicaton belongs to a different user but with the same teacher profile TRN" do
         let(:another_user) { create(:user, :with_verified_trn, trn: user.trn) }
 
         let(:other_application) do
@@ -262,9 +262,7 @@ RSpec.describe Applications::Accept, :with_default_schedules, type: :model do
           }
         end
 
-        before do
-          application.update!(lead_provider_approval_status: "accepted")
-        end
+        before { application.update!(lead_provider_approval_status: "accepted") }
 
         context "when both applications are in the same cohort" do
           it "does not allow 2 applications with same course and cohort to be accepted" do
@@ -276,6 +274,24 @@ RSpec.describe Applications::Accept, :with_default_schedules, type: :model do
           it "attaches errors to the object" do
             service.accept
             expect(service).to have_error(:application, :has_another_accepted_application, "The participant has already had an application accepted for this course.")
+          end
+
+          context "when the different user has an unverified TRN" do
+            let(:another_user) { create(:user, trn: user.trn) }
+
+            it "allows both applications to be accepted" do
+              expect { service.accept }.to change { other_application.reload.lead_provider_approval_status }.to("accepted")
+            end
+          end
+
+          context "when both users have a blank TRN" do
+            let(:trn) { nil }
+            let(:user) { create(:user, trn: nil) }
+            let(:another_user) { create(:user, trn: nil) }
+
+            it "allows both applications to be accepted" do
+              expect { service.accept }.to change { other_application.reload.lead_provider_approval_status }.to("accepted")
+            end
           end
         end
 

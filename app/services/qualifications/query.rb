@@ -13,7 +13,7 @@ module Qualifications
         .includes(declaration: [{ application: %i[course user] }])
         .where(state: "passed")
         .joins(declaration: [{ application: :user }])
-        .where("users.trn": trn)
+        .where("users.trn": trn, "users.trn_verified": true)
         .order(completion_date: :desc)
     end
 
