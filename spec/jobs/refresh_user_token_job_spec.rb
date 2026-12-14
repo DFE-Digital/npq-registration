@@ -57,6 +57,54 @@ RSpec.describe RefreshUserTokenJob do
           described_class.perform_now(user.id)
         }.not_to raise_error
       end
+
+      context "when the token is overdue and the user has no applications" do
+        it "removes the token" do
+          described_class.perform_now(user.id)
+
+          expect(user.reload.refresh_token).to be_nil
+        end
+      end
+
+      context "when the token is overdue and the user only has rejected applications" do
+        before { create(:application, :rejected, user:) }
+
+        it "removes the token" do
+          described_class.perform_now(user.id)
+
+          expect(user.reload.refresh_token).to be_nil
+        end
+      end
+
+      context "when the token is overdue and the user has a pending application" do
+        before { create(:application, :pending, user:) }
+
+        it "keeps the token" do
+          described_class.perform_now(user.id)
+
+          expect(user.reload.refresh_token).to be_present
+        end
+      end
+
+      context "when the token is overdue and the user has an accepted application" do
+        before { create(:application, :accepted, user:) }
+
+        it "keeps the token" do
+          described_class.perform_now(user.id)
+
+          expect(user.reload.refresh_token).to be_present
+        end
+      end
+
+      context "when the token is not overdue yet" do
+        let(:user) { create(:user, :with_stale_refresh_token, trn: nil, token: "old-token") }
+
+        it "keeps the token" do
+          described_class.perform_now(user.id)
+
+          expect(user.reload.refresh_token).to be_present
+        end
+      end
     end
   end
 end

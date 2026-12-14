@@ -10,5 +10,19 @@ class RefreshUserTokenJob < ApplicationJob
     token_record.store!(new_token)
   rescue StandardError => e
     Sentry.capture_exception(e, extra: { user_id: })
+    remove_unused_overdue_token(user)
+  end
+
+private
+
+  # An overdue token has failed to refresh for hours, so it has probably expired.
+  # If no application is waiting for a TRN, nothing will use it: remove it, so we
+  # stop trying to refresh it and stop the overdue token alert.
+  def remove_unused_overdue_token(user)
+    token_record = user&.refresh_token
+    return unless token_record&.overdue_refresh?
+    return if user.applications.where(lead_provider_approval_status: %i[pending accepted]).exists?
+
+    token_record.destroy!
   end
 end
