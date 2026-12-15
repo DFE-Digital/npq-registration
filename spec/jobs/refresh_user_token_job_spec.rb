@@ -58,51 +58,51 @@ RSpec.describe RefreshUserTokenJob do
         }.not_to raise_error
       end
 
-      context "when the token is overdue and the user has no applications" do
-        it "removes the token" do
-          described_class.perform_now(user.id)
+      it "keeps the token" do
+        described_class.perform_now(user.id)
 
-          expect(user.reload.refresh_token).to be_nil
+        expect(user.reload.refresh_token.token).to eq("old-token")
+      end
+    end
+
+    context "when Teacher Auth says the token is no longer valid" do
+      before do
+        allow(TeacherAuth::RefreshAccessToken).to receive(:call)
+          .and_raise(TeacherAuth::RefreshAccessToken::TokenNoLongerValidError)
+        allow(Sentry).to receive(:capture_exception)
+      end
+
+      it "removes the token and does not report to Sentry" do
+        described_class.perform_now(user.id)
+
+        expect(user.reload.refresh_token).to be_nil
+        expect(Sentry).not_to have_received(:capture_exception)
+      end
+
+      %i[pending accepted].each do |status|
+        context "when the user has a #{status} application" do
+          before { create(:application, status, user:) }
+
+          it "removes the token" do
+            described_class.perform_now(user.id)
+
+            expect(user.reload.refresh_token).to be_nil
+          end
         end
       end
 
-      context "when the token is overdue and the user only has rejected applications" do
-        before { create(:application, :rejected, user:) }
-
-        it "removes the token" do
-          described_class.perform_now(user.id)
-
-          expect(user.reload.refresh_token).to be_nil
+      context "when the user signs in while the job is calling Teacher Auth" do
+        before do
+          allow(TeacherAuth::RefreshAccessToken).to receive(:call) do
+            User.find(user.id).store_refresh_token!("token-from-sign-in")
+            raise TeacherAuth::RefreshAccessToken::TokenNoLongerValidError
+          end
         end
-      end
 
-      context "when the token is overdue and the user has a pending application" do
-        before { create(:application, :pending, user:) }
-
-        it "keeps the token" do
+        it "keeps the new token" do
           described_class.perform_now(user.id)
 
-          expect(user.reload.refresh_token).to be_present
-        end
-      end
-
-      context "when the token is overdue and the user has an accepted application" do
-        before { create(:application, :accepted, user:) }
-
-        it "keeps the token" do
-          described_class.perform_now(user.id)
-
-          expect(user.reload.refresh_token).to be_present
-        end
-      end
-
-      context "when the token is not overdue yet" do
-        let(:user) { create(:user, :with_stale_refresh_token, trn: nil, token: "old-token") }
-
-        it "keeps the token" do
-          described_class.perform_now(user.id)
-
-          expect(user.reload.refresh_token).to be_present
+          expect(user.reload.refresh_token.token).to eq("token-from-sign-in")
         end
       end
     end

@@ -13,7 +13,7 @@ class OauthToken < ApplicationRecord
         -> { refresh_token.where(token_updated_at: ...REFRESH_LIFETIME.ago) }
 
   scope :overdue_refresh,
-        -> { refresh_token.where(token_updated_at: ...overdue_refresh_cutoff) }
+        -> { refresh_token.where(token_updated_at: ...(REFRESH_LIFETIME + REFRESH_OVERDUE_GRACE).ago) }
 
   encrypts :token
 
@@ -21,16 +21,8 @@ class OauthToken < ApplicationRecord
   validates :token_updated_at, presence: true
   validates :user_id, uniqueness: { scope: :token_type }
 
-  def self.overdue_refresh_cutoff
-    (REFRESH_LIFETIME + REFRESH_OVERDUE_GRACE).ago
-  end
-
   def store!(token)
     update!(token:,
             token_updated_at: Time.current)
-  end
-
-  def overdue_refresh?
-    token_updated_at < self.class.overdue_refresh_cutoff
   end
 end

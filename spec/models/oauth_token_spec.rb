@@ -41,20 +41,6 @@ RSpec.describe OauthToken, type: :model do
     end
   end
 
-  describe "#overdue_refresh?" do
-    it "is true after the refresh lifetime and the grace period" do
-      token = build(:oauth_token, token_updated_at: (described_class::REFRESH_LIFETIME + described_class::REFRESH_OVERDUE_GRACE + 1.hour).ago)
-
-      expect(token).to be_overdue_refresh
-    end
-
-    it "is false within the grace period" do
-      token = build(:oauth_token, token_updated_at: (described_class::REFRESH_LIFETIME + 2.hours).ago)
-
-      expect(token).not_to be_overdue_refresh
-    end
-  end
-
   describe "validations" do
     subject { create(:oauth_token) }
 

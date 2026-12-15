@@ -6,23 +6,22 @@ class RefreshUserTokenJob < ApplicationJob
     return unless user&.needs_token_refresh?
 
     token_record = user.refresh_token
-    new_token = TeacherAuth::RefreshAccessToken.call(refresh_token: token_record.token)
+    old_token = token_record.token
+    new_token = TeacherAuth::RefreshAccessToken.call(refresh_token: old_token)
     token_record.store!(new_token)
+  rescue TeacherAuth::RefreshAccessToken::TokenNoLongerValidError
+    remove_token(token_record, old_token)
   rescue StandardError => e
     Sentry.capture_exception(e, extra: { user_id: })
-    remove_unused_overdue_token(user)
   end
 
 private
 
-  # An overdue token has failed to refresh for hours, so it has probably expired.
-  # If no application is waiting for a TRN, nothing will use it: remove it, so we
-  # stop trying to refresh it and stop the overdue token alert.
-  def remove_unused_overdue_token(user)
-    token_record = user&.refresh_token
-    return unless token_record&.overdue_refresh?
-    return if user.applications.where(lead_provider_approval_status: %i[pending accepted]).exists?
-
-    token_record.destroy!
+  # The user may have signed in while we were calling Teacher Auth. Then the record
+  # has a new valid token and we must keep it.
+  def remove_token(token_record, old_token)
+    token_record.with_lock do
+      token_record.destroy! if token_record.token == old_token
+    end
   end
 end

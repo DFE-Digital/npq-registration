@@ -53,6 +53,58 @@ RSpec.describe TeacherAuth::RefreshAccessToken do
       end
     end
 
+    context "when the refresh token is no longer valid (400)" do
+      before do
+        stub_request(:post, token_url)
+          .to_return(
+            status: 400,
+            body: {
+              error: "invalid_grant",
+              error_description: "The specified refresh token is no longer valid.",
+              error_uri: "https://documentation.openiddict.com/errors/ID2018",
+            }.to_json,
+            headers: { "Content-Type" => "application/json" },
+          )
+      end
+
+      it "raises a TokenNoLongerValidError with the response" do
+        expect {
+          described_class.call(refresh_token:)
+        }.to raise_error(described_class::TokenNoLongerValidError, /The specified refresh token is no longer valid/)
+      end
+    end
+
+    context "when the refresh token is rejected for another reason (400)" do
+      before do
+        stub_request(:post, token_url)
+          .to_return(
+            status: 400,
+            body: {
+              error: "invalid_grant",
+              error_description: "The specified refresh token has already been redeemed.",
+            }.to_json,
+          )
+      end
+
+      it "raises an HTTParty::ResponseError" do
+        expect {
+          described_class.call(refresh_token:)
+        }.to raise_error(HTTParty::ResponseError)
+      end
+    end
+
+    context "when the response is not JSON (502)" do
+      before do
+        stub_request(:post, token_url).to_return(status: 502, body: "<html>Bad Gateway</html>")
+      end
+
+      it "raises an HTTParty::ResponseError" do
+        expect {
+          described_class.call(refresh_token:)
+        }.to raise_error(HTTParty::ResponseError)
+      end
+    end
+
     context "when the server errors (500)" do
       before do
         stub_request(:post, token_url).to_return(status: 500)
