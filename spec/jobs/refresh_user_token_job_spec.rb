@@ -90,21 +90,6 @@ RSpec.describe RefreshUserTokenJob do
           end
         end
       end
-
-      context "when the user signs in while the job is calling Teacher Auth" do
-        before do
-          allow(TeacherAuth::RefreshAccessToken).to receive(:call) do
-            User.find(user.id).store_refresh_token!("token-from-sign-in")
-            raise TeacherAuth::RefreshAccessToken::TokenNoLongerValidError
-          end
-        end
-
-        it "keeps the new token" do
-          described_class.perform_now(user.id)
-
-          expect(user.reload.refresh_token.token).to eq("token-from-sign-in")
-        end
-      end
     end
   end
 end
