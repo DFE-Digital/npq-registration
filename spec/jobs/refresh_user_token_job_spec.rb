@@ -57,6 +57,39 @@ RSpec.describe RefreshUserTokenJob do
           described_class.perform_now(user.id)
         }.not_to raise_error
       end
+
+      it "keeps the token" do
+        described_class.perform_now(user.id)
+
+        expect(user.reload.refresh_token.token).to eq("old-token")
+      end
+    end
+
+    context "when Teacher Auth says the token is no longer valid" do
+      before do
+        allow(TeacherAuth::RefreshAccessToken).to receive(:call)
+          .and_raise(TeacherAuth::RefreshAccessToken::TokenNoLongerValidError)
+        allow(Sentry).to receive(:capture_exception)
+      end
+
+      it "removes the token and does not report to Sentry" do
+        described_class.perform_now(user.id)
+
+        expect(user.reload.refresh_token).to be_nil
+        expect(Sentry).not_to have_received(:capture_exception)
+      end
+
+      %i[pending accepted].each do |status|
+        context "when the user has a #{status} application" do
+          before { create(:application, status, user:) }
+
+          it "removes the token" do
+            described_class.perform_now(user.id)
+
+            expect(user.reload.refresh_token).to be_nil
+          end
+        end
+      end
     end
   end
 end

@@ -2,6 +2,13 @@ module TeacherAuth
   class RefreshAccessToken
     include HTTParty
 
+    # Teacher Auth says the refresh token has expired or was revoked. It will never work again.
+    class TokenNoLongerValidError < StandardError; end
+
+    # Teacher Auth also uses "invalid_grant" for other errors, so we check the description too.
+    INVALID_GRANT_ERROR = "invalid_grant".freeze
+    TOKEN_NO_LONGER_VALID_DESCRIPTION = "The specified refresh token is no longer valid.".freeze
+
     default_timeout 15.seconds
     raise_on 400..599
 
@@ -26,6 +33,20 @@ module TeacherAuth
       )
 
       response.parsed_response["refresh_token"]
+    rescue HTTParty::ResponseError => e
+      raise TokenNoLongerValidError, e.message if token_no_longer_valid?(e.response.body)
+
+      raise
+    end
+
+  private
+
+    def token_no_longer_valid?(body)
+      error = JSON.parse(body.to_s)
+
+      error["error"] == INVALID_GRANT_ERROR && error["error_description"] == TOKEN_NO_LONGER_VALID_DESCRIPTION
+    rescue JSON::ParserError
+      false
     end
   end
 end
