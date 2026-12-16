@@ -127,7 +127,7 @@ module Users
         User
           .not_archived
           .where.not(trn: nil)
-          .find_by(provider: Omniauth::Strategies::TraOpenidConnect::NAME, trn:, trn_verified: false, email:)
+          .find_by(provider: User::LEGACY_GET_AN_IDENTITY_PROVIDER, trn:, trn_verified: false, email:)
     end
 
     def always_updated_attributes

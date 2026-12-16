@@ -85,24 +85,6 @@ RSpec.describe SessionsController do
   end
 
   describe "#destroy" do
-    context "when a Get an Identity user is signed in" do
-      before do
-        allow(controller).to receive(:current_user).and_return(user)
-      end
-
-      let(:user) { create(:user, :with_get_an_identity_id) }
-
-      it "redirects to the external OIDC provider's signout endpoint" do
-        expect(controller).to receive(:sign_out_all_scopes)
-
-        expected_redirect_url = "https://tra-domain.com:443/connect/signout?client_id=register-for-npq&post_logout_redirect_uri=#{CGI.escape(post_logout_uri)}"
-
-        delete :destroy
-
-        expect(response).to redirect_to(expected_redirect_url)
-      end
-    end
-
     context "when a TeacherAuth user is signed in" do
       before do
         allow(controller).to receive(:current_user).and_return(user)

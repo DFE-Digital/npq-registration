@@ -1,8 +1,6 @@
 require "rails_helper"
 
 RSpec.feature "Sessions", type: :feature do
-  include_context "Stub Get An Identity Omniauth Responses"
-
   scenario "signing in when user does not exist" do
     visit "/sign-in"
     expect(page).to be_accessible

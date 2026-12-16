@@ -141,7 +141,6 @@ module ApplicationHelper
     end
 
     [
-      auth_provider_navigation_item(current_user),
       npq_account_navigation_item,
       { href: sign_out_user_path, text: "Sign out" },
     ].compact
@@ -154,11 +153,5 @@ module ApplicationHelper
       href: application_count_based_account_url,
       text: "NPQ account",
     }
-  end
-
-  def auth_provider_navigation_item(current_user)
-    if current_user.get_an_identity_provider?
-      { href: identity_link_uri(request.original_url), text: "DfE Identity account" }
-    end
   end
 end

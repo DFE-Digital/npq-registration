@@ -20,7 +20,7 @@ These diagrams provide an overview of the key processes that take place during e
     </ul>
 
     <p class="govuk-body">
-      2. Creates a DfE Identity account.
+      2. Creates a GOV.UK One Login account.
     </p>
 
     <p class="govuk-body">
