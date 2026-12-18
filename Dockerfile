@@ -58,9 +58,12 @@ FROM ruby:3.4.12-alpine3.23 AS production
 WORKDIR /app
 
 # Add the timezone as it's not configured by default in Alpine
-# zlib: install newer version of zlib to avoid security vulnerabilities in base version
+# zlib, libcrypto3, libssl3, busybox, busybox-binsh, ssl_client: install newer versions to avoid security vulnerabilities in base version
 ARG EXTRA_PACKAGES=""
-RUN apk add --update --no-cache libpq tzdata yaml zlib=1.3.2-r1 ${EXTRA_PACKAGES} && \
+RUN apk add --update --no-cache libpq tzdata yaml zlib=1.3.2-r1 \
+      libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
+      busybox=1.37.0-r34 busybox-binsh=1.37.0-r34 ssl_client=1.37.0-r34 \
+      ${EXTRA_PACKAGES} && \
     cp /usr/share/zoneinfo/Europe/London /etc/localtime && \
     echo "Europe/London" > /etc/timezone
 
