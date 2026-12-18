@@ -20,7 +20,10 @@ module AssuranceReports
           d.id                                    AS id,
           u.ecf_id                                AS participant_id,
           u.full_name                             AS participant_name,
-          u.trn                                   AS trn,
+          CASE u.trn_verified
+            WHEN true THEN u.trn
+            ELSE NULL
+          END                                     AS trn,
           c.identifier                            AS application_course_identifier,
           sch.identifier                          AS schedule,
           a.eligible_for_funding                  AS eligible_for_funding,

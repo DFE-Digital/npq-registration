@@ -436,9 +436,16 @@ RSpec.describe Declarations::Create, type: :model do
     end
 
     context "when a duplicate declaration exists" do
-      let(:original_user) { create(:user, trn: participant.trn) }
+      let(:original_user) { create(:user, :with_verified_trn, trn: participant.trn) }
       let(:original_application) { create(:application, :accepted, cohort:, course:, user: original_user) }
-      let!(:original_declaration) { create(:declaration, application: original_application) }
+      let(:original_declaration) { create(:declaration, application: original_application) }
+      let(:application) { create(:application, :accepted, cohort:, course:, lead_provider:, schedule:, user: participant) }
+      let(:participant) { create(:user, :with_verified_trn) }
+
+      before do
+        application
+        original_declaration
+      end
 
       it "creates an `ineligible` declaration superseded by the original declaration" do
         subject

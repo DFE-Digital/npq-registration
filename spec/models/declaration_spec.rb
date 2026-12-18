@@ -874,33 +874,58 @@ RSpec.describe Declaration, type: :model do
   end
 
   describe "#duplicate_declarations" do
+    let(:user) { create(:user, :with_verified_trn) }
     let(:cohort) { create(:cohort, :current) }
     let(:course_group) { CourseGroup.find_by(name: "leadership") || create(:course_group, name: "leadership") }
     let(:course) { create(:course, :senior_leadership, course_group:) }
     let(:other_course) { course }
     let(:schedule) { create(:schedule, :npq_leadership_autumn, course_group:, cohort:) }
-    let(:application) { create(:application, :accepted, cohort:, course:) }
+    let(:application) { create(:application, :accepted, cohort:, course:, user:) }
     let(:other_application) { create(:application, :accepted, cohort:, course: other_course, user: other_user) }
     let(:participant) { application.user }
     let!(:declaration) { create(:declaration, application:) }
-    let(:other_user) { create(:user, trn: participant.trn) }
+    let(:other_user) { create(:user, :with_verified_trn, trn: participant.trn) }
 
     context "when declarations have been made for a user with the same TRN" do
-      context "when declarations have been made for the same course" do
-        let!(:other_declaration) { create(:declaration, application: other_application) }
+      context "and the TRN is verified" do
+        context "when declarations have been made for the same course" do
+          let!(:other_declaration) { create(:declaration, application: other_application) }
 
-        it "returns those declarations" do
-          expect(declaration.duplicate_declarations).to eq([other_declaration])
+          it "returns those declarations" do
+            expect(declaration.duplicate_declarations).to eq([other_declaration])
+          end
+
+          context "and the applications's user's TRN is not verified" do
+            let(:user) { create(:user) }
+
+            it "returns those declarations" do
+              # technically it would be more correct to not return those declarations,
+              # but it is safer to do so, because we have declarations in the system that belong to users with unverified TRNs,
+              # and we don't want to accidentally pay them twice.
+              expect(declaration.duplicate_declarations).to eq([other_declaration])
+            end
+          end
+
+          context "and the other user's TRN is not verified" do
+            let(:other_user) { create(:user, trn: participant.trn) }
+
+            it "returns those declarations" do
+              # technically it would be more correct to not return those declarations,
+              # but it is safer to do so, because we have declarations in the system that belong to users with unverified TRNs,
+              # and we don't want to accidentally pay them twice.
+              expect(declaration.duplicate_declarations).to eq([other_declaration])
+            end
+          end
         end
-      end
 
-      context "when declarations have been made for a different course" do
-        let(:other_course) { create(:course, :early_headship_coaching_offer, course_group:) }
+        context "when declarations have been made for a different course" do
+          let(:other_course) { create(:course, :early_headship_coaching_offer, course_group:) }
 
-        before { create(:declaration, application: other_application) }
+          before { create(:declaration, application: other_application) }
 
-        it "returns no declarations" do
-          expect(declaration.duplicate_declarations).to be_empty
+          it "returns no declarations" do
+            expect(declaration.duplicate_declarations).to be_empty
+          end
         end
       end
     end

@@ -11,10 +11,8 @@ RSpec.describe AssuranceReports::CsvSerializer, type: :serializer do
   let(:lead_provider) { create(:lead_provider) }
   let(:statement)     { create(:statement, lead_provider:, cohort:) }
   let(:cohort)        { create(:cohort, :current, suffix: "b") }
-
-  let :application do
-    create(:application, :eligible_for_funded_place, lead_provider:, cohort:)
-  end
+  let(:user)          { create(:user, :with_verified_trn) }
+  let(:application)   { create(:application, :eligible_for_funded_place, lead_provider:, cohort:, user:) }
 
   let :declaration do
     travel_to(statement.deadline_date) do
