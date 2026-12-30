@@ -256,12 +256,16 @@ maintenance-image-push: ## Build and push maintenance page image: make productio
 
 maintenance-fail-over: get-cluster-credentials ## Fail main app over to the maintenance page. Requires an existing maintenance docker image: make production maintenance-fail-over MAINTENANCE_IMAGE_TAG=y. See https://github.com/DFE-Digital/teacher-services-cloud/blob/main/documentation/maintenance-page.md#github-token
 	$(eval export CONFIG)
+	$(eval export TEMP_ROUTE)
 	./maintenance_page/scripts/failover.sh
+	$(if $(filter true,$(STOP_SERVICE)),make ci ${CONFIG} scale-app REPLICAS=0,)
 
 enable-maintenance: maintenance-image-push maintenance-fail-over ## Build, push, fail over: make production enable-maintenance GITHUB_TOKEN=x [MAINTENANCE_IMAGE_TAG=y]
 
 disable-maintenance: get-cluster-credentials ## Fail back to the main app: make production disable-maintenance
 	$(eval export CONFIG)
+	$(eval REPLICAS=$(shell jq -r '.webapp_replicas // 1' terraform/application/config/${CONFIG}.tfvars.json)) make ci ${CONFIG} scale-app REPLICAS=${REPLICAS}
+	kubectl -n "$$(jq -r '.namespace' terraform/application/config/${CONFIG}.tfvars.json)" rollout status deployment/${SERVICE_NAME}$(if $(PR_NUMBER),-pr-$(PR_NUMBER),-${CONFIG}) --timeout=300s
 	./maintenance_page/scripts/failback.sh
 
 set-pgserver:
